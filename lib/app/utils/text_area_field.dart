@@ -1,0 +1,113 @@
+import 'package:app_school_dorm/app/constant/app_colors.dart';
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+class TextAreaField extends StatelessWidget {
+  final TextEditingController controller;
+  final String label;
+  final String hintText;
+  final String? errorText;
+  final ValueChanged<String>? onChanged;
+  final String? Function(String?)? validator;
+  final String? maxLines;
+  final String? minLines;
+  final bool isRequired;
+  const TextAreaField({
+    super.key,
+    required this.controller,
+    required this.label,
+    this.hintText = 'សូមបំពេញនៅទីនេះ!',
+    this.errorText,
+    this.onChanged,
+    this.validator,
+    this.maxLines,
+    this.minLines,
+    this.isRequired = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text.rich(
+          TextSpan(
+            text: label,
+            children: [
+              ?isRequired
+                  ? null
+                  : TextSpan(
+                      text: '*',
+                      style: GoogleFonts.kantumruyPro(
+                        color: AppColors.danger,
+                        fontSize: 16,
+                      ),
+                    ),
+            ],
+          ),
+          style: GoogleFonts.kantumruyPro(
+            fontSize: 16,
+            fontWeight: FontWeight.normal,
+            color: AppColors.successDark2Color,
+          ),
+        ),
+        const SizedBox(height: 5),
+        TextFormField(
+          controller: controller,
+
+          // 1. Style the text typed by the user
+          autocorrect: true,
+          onTapOutside: (pointerDownEvent) {
+            FocusScope.of(context).unfocus(); // Dismisses the keyboard
+          },
+          maxLines: 5,
+          minLines: 3,
+          style: const TextStyle(
+            color: Colors.black87,
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+          ),
+          cursorColor: AppColors.successDark2Color,
+
+          // 2. Style the outer container, borders, and hints
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: (errorText!.isEmpty)
+                ? Colors.grey[100]
+                : AppColors.danger.withValues(alpha: 0.1),
+            hintText: hintText,
+            hintStyle: GoogleFonts.kantumruyPro(color: Colors.grey[500]),
+
+            contentPadding: const EdgeInsets.symmetric(
+              vertical: 16,
+              horizontal: 20,
+            ),
+
+            // Default border when the field is idle
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: Colors.transparent, width: 0),
+            ),
+            // Border when the user clicks into the field
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(
+                color: AppColors.successDark2Color,
+                width: 2,
+              ),
+            ),
+            // Border when validation fails
+            errorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: Colors.red, width: 2),
+            ),
+            errorText: (errorText == null || errorText!.isEmpty)
+                ? null
+                : errorText,
+          ),
+          validator: validator,
+        ),
+      ],
+    );
+  }
+}
