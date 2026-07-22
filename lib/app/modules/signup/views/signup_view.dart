@@ -12,6 +12,7 @@ import 'package:flutter_svg/svg.dart';
 
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:loading_animation_widget/loading_animation_widget.dart';
 
 import '../controllers/signup_controller.dart';
 
@@ -488,24 +489,50 @@ class SignupView extends GetView<SignupController> {
                           Row(
                             children: [
                               Expanded(
-                                child: ElevatedButton(
-                                  onPressed: () {
-                                    controller.submitForm();
-                                  },
+                                child: Obx(
+                                  () => ElevatedButton(
+                                    onPressed: () => controller.isLoading.value
+                                        ? null
+                                        : controller.submitForm(),
 
-                                  style: ElevatedButton.styleFrom(
-                                    elevation: 0,
-                                    padding: EdgeInsets.symmetric(vertical: 12),
-                                    backgroundColor:
-                                        AppColors.successDark2Color,
-                                  ),
-                                  child: Text(
-                                    'Register Now!',
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
-                                      color: Colors.white,
+                                    style: ElevatedButton.styleFrom(
+                                      elevation: 0,
+                                      padding: EdgeInsets.symmetric(
+                                        vertical: 12,
+                                      ),
+                                      backgroundColor:
+                                          AppColors.successDark2Color,
                                     ),
+                                    child: !controller.isLoading.value
+                                        ? Text(
+                                            'Register Now!',
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w600,
+                                              color: Colors.white,
+                                            ),
+                                          )
+                                        : Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              Text(
+                                                'Loading',
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: AppColors
+                                                      .successDark2Color,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 10),
+                                              LoadingAnimationWidget.staggeredDotsWave(
+                                                color:
+                                                    AppColors.successDark2Color,
+                                                size: 20,
+                                              ),
+                                            ],
+                                          ),
                                   ),
                                 ),
                               ),

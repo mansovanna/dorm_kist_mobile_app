@@ -4,6 +4,8 @@ import '../modules/announcement_detail/bindings/announcement_detail_binding.dart
 import '../modules/announcement_detail/views/announcement_detail_view.dart';
 import '../modules/annoutcement/bindings/annoutcement_binding.dart';
 import '../modules/annoutcement/views/annoutcement_view.dart';
+import '../modules/connection_internet/bindings/connection_internet_binding.dart';
+import '../modules/connection_internet/views/connection_internet_view.dart';
 import '../modules/history_leaves/bindings/history_leaves_binding.dart';
 import '../modules/history_leaves/views/history_leaves_view.dart';
 import '../modules/history_payment/bindings/history_payment_binding.dart';
@@ -28,6 +30,8 @@ import '../modules/policy/bindings/policy_binding.dart';
 import '../modules/policy/views/policy_view.dart';
 import '../modules/profile/bindings/profile_binding.dart';
 import '../modules/profile/views/profile_view.dart';
+import '../modules/server/bindings/server_binding.dart';
+import '../modules/server/views/server_view.dart';
 import '../modules/signup/bindings/signup_binding.dart';
 import '../modules/signup/views/signup_view.dart';
 import '../modules/splash/bindings/splash_binding.dart';
@@ -146,6 +150,23 @@ class AppPages {
       name: _Paths.PDF_VIEWER,
       page: () => const PdfViewerView(),
       binding: PdfViewerBinding(),
+    ),
+    GetPage(
+      name: _Paths.SERVER,
+      page: () => const ServerView(),
+      binding: ServerBinding(),
+      children: [
+        GetPage(
+          name: _Paths.SERVER,
+          page: () => const ServerView(),
+          binding: ServerBinding(),
+        ),
+      ],
+    ),
+    GetPage(
+      name: _Paths.CONNECTION_INTERNET,
+      page: () => const ConnectionInternetView(),
+      binding: ConnectionInternetBinding(),
     ),
   ];
 }

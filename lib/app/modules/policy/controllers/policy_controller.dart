@@ -38,7 +38,14 @@ class PolicyController extends GetxController {
       DateTime dateTime = DateTime.parse(dateString);
       return DateFormat('dd MMM, yyyy').format(dateTime);
     } catch (e) {
-      print('Date format error: $e');
+      // print('Date format error: $e');
+      Get.snackbar(
+        'Error',
+        e.toString(),
+        backgroundColor: AppColors.danger,
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
+      );
       return null;
     }
   }

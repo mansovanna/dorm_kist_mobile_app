@@ -1,13 +1,16 @@
-// ignore_for_file: no_leading_underscores_for_local_identifiers
+// ignore_for_file: non_constant_identifier_names, no_leading_underscores_for_local_identifiers
 
 import 'package:app_school_dorm/app/constant/app_colors.dart';
+import 'package:app_school_dorm/app/data/providers/auth_provider.dart';
 import 'package:app_school_dorm/app/data/services/storage_service.dart';
-import 'package:app_school_dorm/app/routes/app_pages.dart';
+import 'package:app_school_dorm/app/modules/home/controllers/home_controller.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ProfileController extends GetxController {
+  final AuthProvider authProvider = AuthProvider();
+  final homeController = Get.find<HomeController>();
   late GlobalKey<FormState> formKey;
   var isSwitchedOn = false.obs;
   var isLoading = false.obs;
@@ -132,7 +135,7 @@ class ProfileController extends GetxController {
 
   // End Block Submit
 
-  void submitForm() {
+  void submitForm() async {
     if (!validateForm()) {
       Get.snackbar(
         'Error',
@@ -143,8 +146,53 @@ class ProfileController extends GetxController {
       return;
     }
 
-    Get.back();
-    resetForMPass();
+    isLoading.value = true;
+
+    try {
+      final res = await authProvider.changePassword(
+        newPassword: password.text,
+        oldPassword: password_old.text,
+      );
+
+      // print(res.statusCode);
+      if (res.statusCode == 200 || res.statusCode == 201) {
+        Get.snackbar(
+          'ជោគជ័យ',
+          'បានធ្វើបច្ចុប្បន្នភាពដោយជោគជ័យ',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: AppColors.successDark2Color,
+          colorText: Colors.white,
+          duration: const Duration(seconds: 2),
+        );
+
+        resetForMPass();
+
+        Future.delayed(const Duration(seconds: 2), () {
+          Get.back();
+        });
+      } else if (res.statusCode == 400) {
+        passwordOldError.value = res.data['message'].toString();
+      } else {
+        Get.snackbar(
+          'Error',
+          res.data?['message']?.toString() ?? 'មានបញ្ហាកើតឡើង',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: AppColors.danger,
+          colorText: Colors.white,
+        );
+      }
+    } catch (e) {
+      // print(e);
+      Get.snackbar(
+        'Error',
+        'Can\'t update',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: AppColors.danger,
+        colorText: Colors.white,
+      );
+    } finally {
+      isLoading.value = false;
+    }
   }
 
   // Block reset
@@ -162,7 +210,7 @@ class ProfileController extends GetxController {
       isSwitchedOn.value = isBool;
     } catch (e) {
       Get.snackbar('Error', 'Failed to load announcement preference');
-      print('getSwitchAnn error: $e');
+      // print('getSwitchAnn error: $e');
     } finally {
       isLoading.value = false;
     }
@@ -182,30 +230,40 @@ class ProfileController extends GetxController {
     } catch (e) {
       // Revert if save fails
       isSwitchedOn.value = !value;
-      Get.snackbar('Error', 'Failed to save preference');
-      print('toggleSwitch error: $e');
+      Get.snackbar(
+        'Error',
+        'Failed to save preference',
+        backgroundColor: AppColors.danger,
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      // print('toggleSwitch error: $e');
     }
   }
 
   // /// Logout user
   Future<void> logout() async {
+    isLoading.value = true;
     try {
-      isLoading.value = true;
+      final res = await authProvider.logout();
 
-      // Clear storage
-      // await _storageService.clear();
+      if (res.statusCode == 200) {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.clear();
 
-      // Navigate to login
-      Get.offAllNamed('/login');
+        Get.offAllNamed('/login');
+      }
     } catch (e) {
-      Get.snackbar('Error', 'Logout failed');
-      print('logout error: $e');
+      Get.snackbar(
+        'logout error:',
+        e.toString(),
+        backgroundColor: AppColors.danger,
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      // print('logout error: $e');
     } finally {
       isLoading.value = false;
     }
   }
-
-  // Future<void> logout() async {
-  //   await Get.offAll(Routes.LOGIN);
-  // }
 }

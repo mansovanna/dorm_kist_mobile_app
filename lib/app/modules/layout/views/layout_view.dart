@@ -33,6 +33,7 @@ class LayoutView extends GetView<LayoutController> {
 
   @override
   Widget build(BuildContext context) {
+
     return Scaffold(
       body: Obx(() => _page(controller.selectedIndex.value)),
       bottomNavigationBar: Obx(

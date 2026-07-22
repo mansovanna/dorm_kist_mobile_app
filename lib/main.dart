@@ -12,10 +12,17 @@ import 'app/routes/app_pages.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await StorageService.init();
-  await Get.putAsync(() => ApiService().init());
+  // Initialize ApiService instance safely to avoid null-check issues
+  await Get.putAsync(() async {
+    final api = ApiService();
+    await api.init();
+    return api;
+  });
   final textTheme = GoogleFonts.kantumruyProTextTheme();
   final colorsBG = AppColors.successDark2Color;
   final textStyle = GoogleFonts.kantumruyPro(fontSize: 18, color: Colors.white);
+
+
   runApp(
     GetMaterialApp(
       debugShowCheckedModeBanner: false,
@@ -29,7 +36,11 @@ void main() async {
         appBarTheme: AppBarTheme(
           actionsIconTheme: IconThemeData(color: Colors.white),
           backgroundColor: colorsBG,
-          systemOverlayStyle: SystemUiOverlayStyle.light,
+          systemOverlayStyle: SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent,
+            statusBarIconBrightness: Brightness.light,
+            statusBarBrightness: Brightness.dark,
+          ),
           titleTextStyle: textStyle,
           iconTheme: const IconThemeData(color: Colors.white),
         ),

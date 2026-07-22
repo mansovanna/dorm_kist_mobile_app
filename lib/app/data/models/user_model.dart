@@ -3,9 +3,12 @@ class UserModel {
   final String? firstName;
   final String? lastName;
   final String? userName;
+  final String? email;
   final String? phoneNumber;
+  final String? dateOfBirth;
   final String? gender;
   final String? profilePhotoUrl;
+  final String? bio;
   final Info? info;
 
   UserModel({
@@ -15,7 +18,10 @@ class UserModel {
     this.userName,
     this.phoneNumber,
     this.gender,
+    this.email,
+    this.dateOfBirth,
     this.profilePhotoUrl,
+    this.bio,
     this.info,
   });
 
@@ -25,9 +31,12 @@ class UserModel {
       firstName: json['first_name'],
       lastName: json['last_name'],
       userName: json['user_name'],
+      email: json['email'],
       phoneNumber: json['phone_number'],
       gender: json['gender'],
       profilePhotoUrl: json['profile_photo_url'],
+      dateOfBirth: json['info']?['date_of_birth'],
+      bio: json['bio'],
       info: json['info'] != null ? Info.fromJson(json['info']) : null,
     );
   }
@@ -38,9 +47,12 @@ class UserModel {
       'first_name': firstName,
       'last_name': lastName,
       'user_name': userName,
+      'email': email,
       'phone_number': phoneNumber,
       'gender': gender,
       'profile_photo_url': profilePhotoUrl,
+      'date_of_birth': dateOfBirth,
+      'bio': bio,
       'info': info?.toJson(),
     };
   }

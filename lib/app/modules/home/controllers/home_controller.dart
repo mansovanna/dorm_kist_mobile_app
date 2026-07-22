@@ -2,6 +2,7 @@
 
 import 'dart:convert';
 
+import 'package:app_school_dorm/app/constant/app_colors.dart';
 import 'package:app_school_dorm/app/data/models/announcemtn_reponse.model.dart';
 import 'package:app_school_dorm/app/data/models/staff_response.model.dart';
 import 'package:app_school_dorm/app/data/models/user_model.dart';
@@ -66,7 +67,13 @@ class HomeController extends GetxController {
       currenUser.value = UserModel.fromJson(jsonDecode(data));
       // print('------------------------------ ${currenUser.value!.firstName}');
     } catch (e) {
-      print(e);
+      // print(e);
+      Get.snackbar(
+        "Error",
+        e.toString(),
+        backgroundColor: AppColors.danger,
+        colorText: Colors.white,
+      );
     } finally {
       isLoading.value = false;
     }
@@ -90,7 +97,13 @@ class HomeController extends GetxController {
 
       // print('Staff is: ${res.data}');
     } catch (e) {
-      print(e);
+      // print(e);
+      Get.snackbar(
+        "Error",
+        e.toString(),
+        backgroundColor: AppColors.danger,
+        colorText: Colors.white,
+      );
     } finally {
       isLoadingStaff.value = false;
     }
@@ -109,7 +122,13 @@ class HomeController extends GetxController {
 
       // print('This Ann: ${announts.value!.data}');
     } catch (e) {
-      print(e);
+      // print(e);
+      Get.snackbar(
+        "Error",
+        e.toString(),
+        backgroundColor: AppColors.danger,
+        colorText: Colors.white,
+      );
     } finally {
       isLoadingAnnoucement.value = false;
     }
@@ -122,7 +141,13 @@ class HomeController extends GetxController {
       DateTime dateTime = DateTime.parse(dateString);
       return DateFormat('dd-MM-yyyy').format(dateTime);
     } catch (e) {
-      print('Date format error: $e');
+      // print('Date format error: $e');
+      Get.snackbar(
+        "Error",
+        e.toString(),
+        backgroundColor: AppColors.danger,
+        colorText: Colors.white,
+      );
       return null;
     }
   }

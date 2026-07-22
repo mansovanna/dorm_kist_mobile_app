@@ -20,10 +20,10 @@ class AnnoutcementView extends GetView<AnnoutcementController> {
       appBar: AppBar(
         title: Text(
           'សេចក្ដីជូនដំណឹងផ្សេងៗ',
-          style: GoogleFonts.kantumruyPro(
-            fontWeight: FontWeight.w600,
-            fontSize: 20,
-          ),
+            style: GoogleFonts.kantumruyPro(
+              fontWeight: FontWeight.normal,
+              fontSize: 18,
+            ),
         ),
         centerTitle: true,
       ),
@@ -172,7 +172,7 @@ class AnnoutcementView extends GetView<AnnoutcementController> {
                                           overflow: TextOverflow.ellipsis,
                                           style: GoogleFonts.kantumruyPro(
                                             fontSize: 20,
-                                            fontWeight: FontWeight.bold,
+                                            fontWeight: FontWeight.normal,
                                             color: AppColors.successDark2Color,
                                           ),
                                         ),

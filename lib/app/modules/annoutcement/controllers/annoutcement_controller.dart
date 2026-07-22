@@ -1,5 +1,6 @@
 // ignore_for_file: non_constant_identifier_names, avoid_print
 
+import 'package:app_school_dorm/app/constant/app_colors.dart';
 import 'package:app_school_dorm/app/data/models/announcement_response_list.model.dart';
 import 'package:app_school_dorm/app/data/providers/announcement_api_provider.dart';
 import 'package:flutter/material.dart';
@@ -41,7 +42,13 @@ class AnnoutcementController extends GetxController {
       DateTime dateTime = DateTime.parse(dateString);
       return DateFormat('dd-MM-yyyy').format(dateTime);
     } catch (e) {
-      print('Date format error: $e');
+      // print('Date format error: $e');
+      Get.snackbar(
+        "Error",
+        e.toString(),
+        backgroundColor: AppColors.danger,
+        colorText: Colors.white,
+      );
       return null;
     }
   }
@@ -59,7 +66,13 @@ class AnnoutcementController extends GetxController {
         data.value = AnnouncementResponseListModel.fromJson(res.data);
       }
     } catch (e) {
-      print(e);
+      // print(e);
+      Get.snackbar(
+        "Error",
+        e.toString(),
+        backgroundColor: AppColors.danger,
+        colorText: Colors.white,
+      );
     } finally {
       isLoading.value = false;
     }

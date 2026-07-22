@@ -21,6 +21,8 @@ abstract class Routes {
   static const ANNOUNCEMENT_DETAIL = _Paths.ANNOUNCEMENT_DETAIL;
   static const PAYMENT_DETAIL = _Paths.PAYMENT_DETAIL;
   static const PDF_VIEWER = _Paths.PDF_VIEWER;
+  static const SERVER = _Paths.SERVER;
+  static const CONNECTION_INTERNET = _Paths.CONNECTION_INTERNET;
 }
 
 abstract class _Paths {
@@ -43,4 +45,6 @@ abstract class _Paths {
   static const ANNOUNCEMENT_DETAIL = '/announcement-detail';
   static const PAYMENT_DETAIL = '/payment-detail';
   static const PDF_VIEWER = '/pdf-viewer';
+  static const SERVER = '/server';
+  static const CONNECTION_INTERNET = '/connection-internet';
 }

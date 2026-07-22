@@ -114,7 +114,13 @@ class LoginController extends GetxController {
         loginError.value = 'User not found';
       }
     } catch (e) {
-      print(e);
+      // print(e);
+      Get.snackbar(
+        "Error",
+        e.toString(),
+        backgroundColor: AppColors.danger,
+        colorText: Colors.white,
+      );
     } finally {
       isLoading.value = false;
     }

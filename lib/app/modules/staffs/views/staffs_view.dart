@@ -18,8 +18,8 @@ class StaffsView extends GetView<StaffsController> {
         title: Text(
           'បុគ្គលិកអន្តេវាសិកដ្ឋាន',
           style: GoogleFonts.kantumruyPro(
-            fontWeight: FontWeight.w600,
-            fontSize: 20,
+            fontWeight: FontWeight.normal,
+            fontSize: 18,
           ),
         ),
         centerTitle: true,
@@ -58,7 +58,7 @@ class StaffsView extends GetView<StaffsController> {
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 1,
                       mainAxisSpacing: 15,
-                      mainAxisExtent: 240,
+                      mainAxisExtent: Get.width * 0.61,
                     ),
                     itemCount: controller.data.value!.data!.data!.length,
 

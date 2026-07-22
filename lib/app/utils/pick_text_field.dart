@@ -64,10 +64,10 @@ class PickTextField extends StatelessWidget {
           },
           controller: controller,
           keyboardType: keyboardType,
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.kantumruyPro(
             color: AppColors.successDark2Color,
-            fontSize: 18,
-            fontWeight: FontWeight.w500,
+            fontSize: 16,
+            fontWeight: FontWeight.normal,
           ),
           cursorColor: AppColors.successDark2Color,
           // 2. Style the outer container, borders, and hints

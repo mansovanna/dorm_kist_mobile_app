@@ -1,10 +1,14 @@
 // ignore_for_file: unnecessary_overrides
 
+import 'dart:io';
 import 'package:app_school_dorm/app/constant/app_colors.dart';
+import 'package:app_school_dorm/app/data/providers/auth_provider.dart';
+import 'package:app_school_dorm/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class SignupController extends GetxController {
+  final AuthProvider authProvider = AuthProvider();
   final firstNameController = TextEditingController();
   final lastNameController = TextEditingController();
   final userNameController = TextEditingController();
@@ -240,5 +244,55 @@ class SignupController extends GetxController {
     }
 
     isLoading.value = true;
+
+    try {
+      final res = await authProvider.register(
+        firstName: firstNameController.text,
+        lastName: lastNameController.text,
+        userName: userNameController.text,
+        idCard: idCardController.text,
+        phoneNumber: phoneNumberController.text,
+        phoneParent: parentPhoneNumberController.text,
+        dateOfBirth: dateOfBirthController.text,
+        gender: genderController.text,
+        address: addressController.text,
+        level: levelController.text,
+        year: yearController.text,
+        major: majorController.text,
+        password: passwordController.text,
+        passwordConfirmation: passwordConfirmeController.text,
+        image: File(profileController.text),
+      );
+
+      if (res.statusCode == 422) {
+        idCardError.value = res.data['errors']['id_card'][0] ?? '';
+        phoneNumberError.value = res.data['errors']['phone_number'][0] ?? '';
+      } else if (res.statusCode == 201) {
+        Get.snackbar(
+          'Success',
+          res.data['message'],
+          backgroundColor: AppColors.greenDark,
+          colorText: Colors.white,
+        );
+        Get.offAllNamed(Routes.LOGIN);
+      } else {
+        Get.snackbar(
+          'Error',
+          res.data['message'],
+          backgroundColor: AppColors.danger,
+          colorText: Colors.white,
+        );
+      }
+    } catch (e) {
+      // print(e);
+      Get.snackbar(
+        'Error',
+        e.toString(),
+        backgroundColor: AppColors.danger,
+        colorText: Colors.white,
+      );
+    } finally {
+      isLoading.value = false;
+    }
   }
 }

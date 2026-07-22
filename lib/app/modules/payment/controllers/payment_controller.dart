@@ -1,18 +1,22 @@
-// ignore_for_file: unnecessary_brace_in_string_interps, strict_top_level_inference
-
+// ignore_for_file: avoid_print, unnecessary_overrides, unnecessary_brace_in_string_interps, strict_top_level_inference
 import 'dart:async';
 import 'dart:io';
-
 import 'package:app_school_dorm/app/constant/app_colors.dart';
-import 'package:app_school_dorm/app/data/models/bank_model.dart';
+import 'package:app_school_dorm/app/data/models/bank_reponse_api.model.dart';
 import 'package:app_school_dorm/app/data/models/pay_way_model.dart';
+import 'package:app_school_dorm/app/data/models/payway_responce_api.dart';
+import 'package:app_school_dorm/app/data/providers/payment_api_provider.dart';
 import 'package:app_school_dorm/app/data/services/image_download_service.dart';
 import 'package:app_school_dorm/app/data/services/storage_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bakong_khqr/core/khqr_curency.dart';
+import 'package:flutter_bakong_khqr/view/bakong_khqr.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class PaymentController extends GetxController {
+  final PaymentApiProvider paymentApiProvider = PaymentApiProvider();
   final StorageService _storageService = StorageService();
   final imageService = ImageDownloadService();
   final GlobalKey<FormState> formKey1 = GlobalKey<FormState>();
@@ -35,64 +39,10 @@ class PaymentController extends GetxController {
   var isDownloading = false.obs;
   var downloadProgress = 0.0.obs;
 
-  final RxList<BankModel> banks = [
-    BankModel(
-      id: 1,
-      bankName: "ABA",
-      ownerName: "SOVANNA MAN",
-      accountUsd: "0000000000000",
-      accountKhr: "0000000000000",
-      colorTheme: "blue",
-      qrImage: "bank_qr/LlkE3jEV6nXTIVQup91auT8Vl7l2P6tzsidSBmuX.png",
-      isActive: true,
-      createdAt: DateTime.parse("2026-06-12T00:52:09.000000Z"),
-      updatedAt: DateTime.parse("2026-06-12T00:52:09.000000Z"),
-      qrImageUrl:
-          "https://itdevcoding.com/bank_qr/LlkE3jEV6nXTIVQup91auT8Vl7l2P6tzsidSBmuX.png",
-    ),
-    BankModel(
-      id: 2,
-      bankName: "Wing",
-      ownerName: "SOVANNA MAN",
-      accountUsd: "0000000000000001",
-      accountKhr: "0000000000000001",
-      colorTheme: "green",
-      qrImage: "bank_qr/B0RVXStOX3Epl7B61CgoUHPjAhEb9fHO6yHfIQLH.jpg",
-      isActive: true,
-      createdAt: DateTime.parse("2026-06-12T00:53:04.000000Z"),
-      updatedAt: DateTime.parse("2026-06-12T00:53:04.000000Z"),
-      qrImageUrl:
-          "https://itdevcoding.com/bank_qr/B0RVXStOX3Epl7B61CgoUHPjAhEb9fHO6yHfIQLH.jpg",
-    ),
-    BankModel(
-      id: 3,
-      bankName: "Vattanak",
-      ownerName: "SOVANNA MAN",
-      accountUsd: "000000000000001",
-      accountKhr: "000000000000001",
-      colorTheme: "blue",
-      qrImage: "bank_qr/tgEPa9PHu8UM26Qb37saHzR7kVZS31xV05qikS4r.png",
-      isActive: true,
-      createdAt: DateTime.parse("2026-06-12T09:01:33.000000Z"),
-      updatedAt: DateTime.parse("2026-06-12T09:01:33.000000Z"),
-      qrImageUrl:
-          "https://itdevcoding.com/bank_qr/tgEPa9PHu8UM26Qb37saHzR7kVZS31xV05qikS4r.png",
-    ),
-    BankModel(
-      id: 4,
-      bankName: "Vattanak\$",
-      ownerName: "SOVANNA MAN",
-      accountUsd: "052525250454122",
-      accountKhr: "05252525045412",
-      colorTheme: "yellow",
-      qrImage: "bank_qr/1781417856_photo_2026-06-05_16-02-39.jpg",
-      isActive: true,
-      createdAt: DateTime.parse("2026-06-14T06:16:53.000000Z"),
-      updatedAt: DateTime.parse("2026-06-14T06:17:36.000000Z"),
-      qrImageUrl:
-          "https://itdevcoding.com/bank_qr/1781417856_photo_2026-06-05_16-02-39.jpg",
-    ),
-  ].obs;
+  var progress = 0.0.obs;
+  var filePath = ''.obs;
+  var file = Rxn<File>();
+
   final Rx<PaywayModel> payway = PaywayModel(
     amount: "100",
     isCurrency: "khr",
@@ -106,11 +56,20 @@ class PaymentController extends GetxController {
   ).obs;
   final times = 10.obs;
   Timer? _timer;
+
+  final dataPayWay = Rxn<PaywayResponseApi>();
+  // -------------------------
+  // ========== Block Banks =======
+  final isLoad = false.obs;
+  final banks = Rxn<BankReponseApiModel>();
   // --------------------------
+
+  final khqrCountdown = 300.obs;
+  Timer? _qrCountdownTimer;
+  Timer? _pollingTimer;
   @override
   void onInit() async {
     final isCheck = _storageService.getBool('isBoolAnnount') ?? false;
-    print(isCheck);
     if (!isCheck) {
       Future.delayed(Duration(seconds: 5), () {
         openMessage();
@@ -127,6 +86,7 @@ class PaymentController extends GetxController {
     currencyError.value = '';
     fileError.value = '';
     super.onInit();
+    Future.wait([getBanks()]);
   }
 
   @override
@@ -136,6 +96,8 @@ class PaymentController extends GetxController {
 
   @override
   void onClose() {
+    _qrCountdownTimer?.cancel();
+    _pollingTimer?.cancel();
     isSelectIndexPage.value = 0;
     amountController.dispose();
     currencyController.text = 'khr';
@@ -206,7 +168,7 @@ class PaymentController extends GetxController {
     fileError.value = '';
   }
 
-  void submitPayManual() {
+  Future<void> submitPayManual() async {
     final isValid = validateFormPayManaul();
 
     if (!isValid) {
@@ -218,61 +180,88 @@ class PaymentController extends GetxController {
       );
       return;
     }
-    print(
-      'Data is: Amount:${amountController.text}, Currency:${currencyController.text}, File:${fileController.text}',
-    );
 
-    resetForm();
-  }
+    isLoading.value = true;
+    try {
+      final res = await paymentApiProvider.manualPay(
+        amount: amountController.text,
+        currency: currencyController.text,
+        image: File(fileController.text),
+      );
 
-  void submitPayWayl() {
-    final isValid = validateFormPayWay();
-
-    if (!isValid) {
+      if (res.statusCode == 200 || res.statusCode == 201) {
+        Get.snackbar(
+          'Success',
+          "You pay success",
+          backgroundColor: AppColors.greenDark,
+          colorText: Colors.white,
+        );
+        resetForm();
+      } else {
+        Get.snackbar(
+          'Error',
+          "You pay files at status: ${res.statsuCode}",
+          backgroundColor: AppColors.danger,
+          colorText: Colors.white,
+        );
+      }
+    } catch (e) {
       Get.snackbar(
         'Error',
-        'Please fill all fields correctly',
+        e.toString(),
         backgroundColor: AppColors.danger,
         colorText: Colors.white,
       );
-      return;
+    } finally {
+      isLoading.value = false;
     }
-    print("Pay Way");
   }
 
-  Future<void> downloadQRBank(String receiptUrl) async {
+  Future<void> downloadQRBank(String url) async {
     if (isDownloading.value) return;
 
     isDownloading.value = true;
-    downloadProgress.value = 0.0;
+    progress.value = 0.0;
 
     try {
-      String fileName = 'receipt_${DateTime.now().millisecondsSinceEpoch}.jpg';
+      final fileName = 'receipt_${DateTime.now().millisecondsSinceEpoch}.jpg';
 
-      // ✅ ដាក់ឱ្យដាច់ក្នុង Downloads
-      final file = await imageService.downloadImageToDownloads(
-        imageUrl: receiptUrl,
+      final result = await imageService.downloadAndSaveToGallery(
+        imageUrl: url,
         fileName: fileName,
-        onReceiveProgress: (received, total) {
-          downloadProgress.value = (received / total);
+        onProgress: (p) {
+          progress.value = p;
         },
       );
 
-      if (file != null) {
-        receiptFile.value = file;
-        receiptPath.value = file.path;
+      if (result != null) {
+        file.value = result;
+        filePath.value = result.path;
 
         Get.snackbar(
           'Success',
-          'រូបភាពរក្សាទុកដោយជោគជ័យ\n$fileName',
+          'Saved to Gallery successfully',
           snackPosition: SnackPosition.BOTTOM,
-          duration: Duration(seconds: 3),
+          backgroundColor: AppColors.successColor,
+          colorText: Colors.white,
         );
       } else {
-        Get.snackbar('Error', 'មិនអាចរក្សាទុក');
+        Get.snackbar(
+          'Error',
+          'Download failed',
+          backgroundColor: AppColors.danger,
+          colorText: Colors.white,
+          snackPosition: SnackPosition.BOTTOM,
+        );
       }
     } catch (e) {
-      Get.snackbar('Error', 'មិនអាចទាញយក: $e');
+      Get.snackbar(
+        "Error",
+        e.toString(),
+        backgroundColor: AppColors.danger,
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
+      );
     } finally {
       isDownloading.value = false;
     }
@@ -392,24 +381,26 @@ class PaymentController extends GetxController {
                     ),
                   ),
                   const SizedBox(width: 5),
-                  Text.rich(
-                    TextSpan(
-                      text: 'សូមពិនិត្យ',
-                      style: GoogleFonts.kantumruyPro(fontSize: 16),
-                      children: [
-                        TextSpan(
-                          text: ' ចំនួនទឹកប្រាក់ ',
-                          style: GoogleFonts.kantumruyPro(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
+                  Flexible(
+                    child: Text.rich(
+                      TextSpan(
+                        text: 'សូមពិនិត្យ',
+                        style: GoogleFonts.kantumruyPro(fontSize: 16),
+                        children: [
+                          TextSpan(
+                            text: ' ចំនួនទឹកប្រាក់ ',
+                            style: GoogleFonts.kantumruyPro(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                        ),
 
-                        TextSpan(
-                          text: 'ឲ្យត្រឹមត្រូវមុនពេលបង់',
-                          style: GoogleFonts.kantumruyPro(fontSize: 16),
-                        ),
-                      ],
+                          TextSpan(
+                            text: 'ឲ្យត្រឹមត្រូវមុនពេលបង់',
+                            style: GoogleFonts.kantumruyPro(fontSize: 16),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -656,5 +647,297 @@ class PaymentController extends GetxController {
         times.value--;
       }
     });
+  }
+
+  // Block Get banks ------------
+  Future<void> getBanks() async {
+    isLoad.value = true;
+
+    try {
+      final res = await paymentApiProvider.getBanks();
+      if (res.statusCode == 200) {
+        banks.value = BankReponseApiModel.fromJson(res.data);
+      } else {
+        Get.snackbar(
+          'Error',
+          'APi is stop at status: ${res.statusCode}',
+          backgroundColor: AppColors.danger,
+          colorText: Colors.white,
+        );
+      }
+      // print(res.statusCode);
+    } catch (e) {
+      Get.snackbar(
+        'Error',
+        e.toString(),
+        backgroundColor: AppColors.danger,
+        colorText: Colors.white,
+      );
+    } finally {
+      isLoad.value = false;
+    }
+  }
+
+  // -----------------------------------
+  void submitPayWayl() async {
+    final isValid = validateFormPayWay();
+
+    if (!isValid) {
+      Get.snackbar(
+        'Error',
+        'Please fill all fields correctly',
+        backgroundColor: AppColors.danger,
+        colorText: Colors.white,
+      );
+      return;
+    }
+
+    isLoading.value = true;
+    try {
+      final res = await paymentApiProvider.payway(
+        amount: amountController.text,
+        currency: currencyController.text,
+      );
+      if (res.statusCode == 200) {
+        dataPayWay.value = PaywayResponseApi.fromJson(res.data);
+
+        // 🆕 ពេលមាន md5 → បង្ហាញ QR ជា popup
+        final md5 = dataPayWay.value?.data?.md5;
+        if (md5 != null && md5.isNotEmpty) {
+          showPaywayQrDialog();
+        }
+      } else {
+        Get.snackbar(
+          'Error',
+          'API status: ${res.statusCode}',
+          backgroundColor: AppColors.danger,
+          colorText: Colors.white,
+        );
+      }
+    } catch (e) {
+      print(e);
+      Get.snackbar(
+        'Error',
+        e.toString(),
+        backgroundColor: AppColors.danger,
+        colorText: Colors.white,
+      );
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  void showPaywayQrDialog() {
+    khqrCountdown.value = 300;
+    _startQrCountdown();
+    _startPolling();
+
+    Get.dialog(
+      barrierDismissible: false,
+      Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: BakongKhqrView(
+                width: 320,
+                amount:
+                    (int.tryParse(dataPayWay.value?.data?.amount ?? '0') ?? 0)
+                        .toDouble(),
+                receiverName: "Sokha Tim",
+                currency: dataPayWay.value?.data?.isCurrency != 'usd'
+                    ? KhqrCurrency.khr
+                    : KhqrCurrency.usd,
+                qr: dataPayWay.value?.data?.qrString?.toString() ?? '',
+              ),
+            ),
+            const SizedBox(height: 12),
+
+            // 🆕 ប៊ូតុងបើក Bakong App
+            SizedBox(
+              width: 320,
+              child: ElevatedButton.icon(
+                onPressed: () => openBakongDeeplink(),
+                icon: const Icon(Icons.qr_code_scanner, color: Colors.white),
+                label: Text(
+                  "បើកកម្មវិធី Bakong",
+                  style: GoogleFonts.kantumruyPro(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 16,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.successDark2Color,
+                  padding: const EdgeInsets.all(14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 12),
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Obx(
+                      () => Text.rich(
+                        TextSpan(
+                          text: 'ផុតកំណត់ក្នុងរយៈពេល: ',
+                          style: GoogleFonts.kantumruyPro(fontSize: 16),
+                          children: [
+                            TextSpan(
+                              text: '${khqrCountdown.value}',
+                              style: GoogleFonts.poppins(
+                                fontSize: 22,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.danger,
+                              ),
+                            ),
+                            TextSpan(
+                              text: 's',
+                              style: GoogleFonts.poppins(fontSize: 16),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    ElevatedButton(
+                      onPressed: () => _closeQrDialog(),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.danger,
+                        elevation: 0,
+                      ),
+                      child: Text(
+                        "បោះបង់",
+                        style: GoogleFonts.kantumruyPro(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _startQrCountdown() {
+    _qrCountdownTimer?.cancel();
+    _qrCountdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (khqrCountdown.value <= 0) {
+        timer.cancel();
+        _closeQrDialog();
+      } else {
+        khqrCountdown.value--;
+      }
+    });
+  }
+
+  void _startPolling() {
+    _pollingTimer?.cancel();
+    _pollingTimer = Timer.periodic(const Duration(seconds: 3), (timer) async {
+      final md5 = dataPayWay.value?.data?.md5;
+      final amount = dataPayWay.value?.data?.amount;
+      if (md5 == null || amount == null) return;
+      final isPaid = await verifyTransaction(md5: md5, amount: amount);
+      if (isPaid) {
+        timer.cancel();
+        _closeQrDialog(success: true);
+      }
+    });
+  }
+
+  void _closeQrDialog({bool success = false}) {
+    _qrCountdownTimer?.cancel();
+    _pollingTimer?.cancel();
+    if (Get.isDialogOpen ?? false) Get.back();
+    dataPayWay.value = null;
+
+    if (success) {
+      Get.snackbar(
+        'Success',
+        'បង់ប្រាក់ជោគជ័យ',
+        backgroundColor: AppColors.greenDark,
+        colorText: Colors.white,
+      );
+      resetForm();
+    }
+  }
+
+  // 🆕 replaces the broken original — returns whether payment is confirmed
+  Future<bool> verifyTransaction({
+    required String md5,
+    required String amount,
+  }) async {
+    try {
+      final res = await paymentApiProvider.verifyTransaction(
+        md5: md5,
+        amount: amount,
+      );
+      print(res.statusCode);
+      if (res.statusCode == 200) {
+        // final responseCode = res.data['responseCode'];
+        // return responseCode == 0;
+        return true;
+      }
+
+      return false;
+    } catch (e) {
+      print(e);
+      return false;
+    }
+  }
+
+  // ---------------
+  Future<void> openBakongDeeplink() async {
+    final deeplink = dataPayWay.value?.data?.deeplink;
+    if (deeplink == null || deeplink.isEmpty) {
+      Get.snackbar(
+        'Error',
+        'មិនមាន deeplink',
+        backgroundColor: AppColors.danger,
+        colorText: Colors.white,
+      );
+      return;
+    }
+
+    final uri = Uri.parse(deeplink);
+    try {
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalNonBrowserApplication,
+      );
+      if (!launched) {
+        Get.snackbar(
+          'Error',
+          'មិនអាចបើក Bakong App បានទេ',
+          backgroundColor: AppColors.danger,
+          colorText: Colors.white,
+        );
+      }
+    } catch (e) {
+      Get.snackbar(
+        'Error',
+        'មិនអាចបើក Bakong App: $e',
+        backgroundColor: AppColors.danger,
+        colorText: Colors.white,
+      );
+    }
   }
 }

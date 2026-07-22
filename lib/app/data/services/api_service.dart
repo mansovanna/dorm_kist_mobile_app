@@ -10,24 +10,23 @@ class ApiService {
 
   late Dio _dio;
 
-  final baseUrl = 'https://itdevcoding.com/api/v1';
+  final String baseUrl = 'https://itdevcoding.com/api/v1';
 
-  Future<ApiService> init() async {
+  Future init() async {
     _dio = Dio(
       BaseOptions(
         baseUrl: baseUrl,
-        validateStatus: (status) {
-          return status != null; //accept all status codes
-        },
+        validateStatus: (status) => status != null && status < 500,
         headers: {
           'Accept': 'application/json',
           'Content-Type': 'application/json',
         },
-        connectTimeout: const Duration(seconds: 10),
-        receiveTimeout: const Duration(seconds: 10),
+        connectTimeout: const Duration(seconds: 15),
+        receiveTimeout: const Duration(seconds: 15),
       ),
     );
 
+    // 🔐 Interceptor
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
@@ -42,6 +41,8 @@ class ApiService {
         },
 
         onError: (error, handler) {
+          final statusCode = error.response?.statusCode;
+
           switch (error.type) {
             case DioExceptionType.connectionTimeout:
               Get.snackbar(
@@ -68,14 +69,13 @@ class ApiService {
                 backgroundColor: AppColors.danger,
                 colorText: Colors.white,
               );
+              Get.offAllNamed(Routes.CONNECTION_INTERNET);
               break;
 
             default:
-              final statusCode = error.response?.statusCode;
-
               if (statusCode == 401) {
                 Get.offAllNamed(Routes.LOGIN);
-              } else if (statusCode == 407) {
+              } else if (statusCode == 405) {
                 Get.snackbar(
                   'Error',
                   'Method មិនត្រឹមត្រូវ (405)',
@@ -89,6 +89,7 @@ class ApiService {
                   backgroundColor: AppColors.danger,
                   colorText: Colors.white,
                 );
+                Get.offNamed(Routes.SERVER);
               }
           }
 
@@ -96,8 +97,20 @@ class ApiService {
         },
       ),
     );
-    return this;
   }
 
+  // 🌐 GET Dio instance
   Dio get dio => _dio;
+
+  // 🔍 Server health check
+  Future<bool> checkServerConnection() async {
+    try {
+      final res = await _dio.get('/health');
+
+      return res.statusCode == 200;
+    } catch (e) {
+      debugPrint("Server check error: $e");
+      return false;
+    }
+  }
 }

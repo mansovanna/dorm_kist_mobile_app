@@ -1,103 +1,56 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:gal/gal.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class ImageDownloadService {
   final Dio _dio = Dio();
 
-  Future<File?> downloadImageToDownloads({
+  Future<File?> downloadAndSaveToGallery({
     required String imageUrl,
     required String fileName,
-    Function(int received, int total)? onReceiveProgress,
+    Function(double progress)? onProgress,
   }) async {
     try {
-      final status = await Permission.storage.request();
-      if (!status.isGranted) {
-        print('Storage permission denied');
-        return null;
+      // ✅ Permission (Android 13+ safe)
+      if (Platform.isAndroid) {
+        await Permission.photos.request();
+        await Permission.notification.request();
       }
 
-      final directory = await getDownloadsDirectory();
-      if (directory == null) {
-        throw Exception('Cannot access Downloads folder');
-      }
+      // 📁 App temp directory first
+      final dir = await getTemporaryDirectory();
+      final filePath = '${dir.path}/$fileName';
 
-      final filePath = '${directory.path}/$fileName';
-      print('📥 Downloading: $imageUrl');
-      print('💾 Saving to: $filePath');
-
-      // 3️⃣ ដាក់ឱ្យដាច់
+      // 📥 Download file
       await _dio.download(
         imageUrl,
         filePath,
-        onReceiveProgress:
-            onReceiveProgress ??
-            (received, total) {
-              if (total != -1) {
-                double progress = (received / total) * 100;
-                print('📊 Progress: ${progress.toStringAsFixed(0)}%');
-              }
-            },
+        onReceiveProgress: (received, total) {
+          if (total > 0) {
+            final progress = received / total;
+            onProgress?.call(progress);
+            print('📊 ${(progress * 100).toStringAsFixed(0)}%');
+          }
+        },
       );
 
-      // 4️⃣ ពិនិត្យឯកសារ
       final file = File(filePath);
-      if (await file.exists()) {
-        print('✅ File saved: $filePath');
-        print('📦 File size: ${await file.length()} bytes');
-        return file;
-      }
 
-      return null;
-    } on DioException catch (e) {
-      print('❌ Download error: ${e.message}');
-      rethrow;
-    } catch (e) {
-      print('❌ Error: $e');
-      rethrow;
-    }
-  }
-
-  Future<File?> downloadImageToExternalStorage({
-    required String imageUrl,
-    required String fileName,
-    Function(int received, int total)? onReceiveProgress,
-  }) async {
-    try {
-      final status = await Permission.storage.request();
-      if (!status.isGranted) {
-        print('❌ Storage permission denied');
+      if (!await file.exists()) {
         return null;
       }
 
-      // ដែលបង្កើត Custom folder
-      final directory = Directory('/storage/emulated/0/Download');
-      if (!await directory.exists()) {
-        await directory.create(recursive: true);
-      }
+      // 📸 Save to Gallery (IMPORTANT PART)
+      await Gal.putImage(file.path);
 
-      final filePath = '${directory.path}/$fileName';
-      print('📥 Downloading: $imageUrl');
-      print('💾 Saving to: $filePath');
-
-      await _dio.download(
-        imageUrl,
-        filePath,
-        onReceiveProgress: onReceiveProgress,
-      );
-
-      final file = File(filePath);
-      if (await file.exists()) {
-        print('✅ File saved: $filePath');
-        return file;
-      }
-
-      return null;
+      print('✅ Saved to Gallery: ${file.path}');
+      return file;
     } catch (e) {
-      print('❌ Error: $e');
-      rethrow;
+      print('❌ Download Error: $e');
+      return null;
     }
   }
 }

@@ -56,7 +56,13 @@ class HistoryLeavesController extends GetxController {
       DateTime dateTime = DateTime.parse(dateString);
       return DateFormat('dd-MM-yyyy').format(dateTime);
     } catch (e) {
-      print('Date format error: $e');
+      // print('Date format error: $e');
+      Get.snackbar(
+        "Error",
+        e.toString(),
+        backgroundColor: AppColors.danger,
+        colorText: Colors.white,
+      );
       return null;
     }
   }

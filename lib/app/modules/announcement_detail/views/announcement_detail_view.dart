@@ -26,8 +26,8 @@ class AnnouncementDetailView extends GetView<AnnouncementDetailController> {
         title: Text(
           'សេចក្ដីជូនដំណឹងលម្អិត',
           style: GoogleFonts.kantumruyPro(
-            fontWeight: FontWeight.w600,
-            fontSize: 20,
+            fontWeight: FontWeight.normal,
+            fontSize: 18,
           ),
         ),
         centerTitle: true,
@@ -78,7 +78,7 @@ class AnnouncementDetailView extends GetView<AnnouncementDetailController> {
                             controller.data.value!.data!.title.toString(),
                             style: GoogleFonts.kantumruyPro(
                               fontSize: 20,
-                              fontWeight: FontWeight.bold,
+                              fontWeight: FontWeight.normal,
                               color: AppColors.successDark2Color,
                             ),
                           ),

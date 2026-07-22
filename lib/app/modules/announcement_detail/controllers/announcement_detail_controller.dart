@@ -1,7 +1,9 @@
 // ignore_for_file: unnecessary_overrides, avoid_print
 
+import 'package:app_school_dorm/app/constant/app_colors.dart';
 import 'package:app_school_dorm/app/data/models/announcemtn_reponse.model.dart';
 import 'package:app_school_dorm/app/data/providers/announcement_api_provider.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
@@ -45,7 +47,13 @@ class AnnouncementDetailController extends GetxController {
       DateTime dateTime = DateTime.parse(dateString);
       return DateFormat('dd-MM-yyyy').format(dateTime);
     } catch (e) {
-      print('Date format error: $e');
+      // print('Date format error: $e');
+      Get.snackbar(
+        "Error",
+        e.toString(),
+        backgroundColor: AppColors.danger,
+        colorText: Colors.white,
+      );
       return null;
     }
   }
@@ -60,7 +68,13 @@ class AnnouncementDetailController extends GetxController {
         // print(data.value!.message);
       }
     } catch (e) {
-      print(e);
+      // print(e);
+      Get.snackbar(
+        "Error",
+        e.toString(),
+        backgroundColor: AppColors.danger,
+        colorText: Colors.white,
+      );
     } finally {
       isLoading.value = false;
     }

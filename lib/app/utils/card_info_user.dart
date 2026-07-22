@@ -109,12 +109,12 @@ class CardInfoUser extends StatelessWidget {
                     Text(
                       "សួស្ដី! ${name}",
                       style: GoogleFonts.hanuman(
-                        fontSize: 25,
+                        fontSize: 24,
                         fontWeight: FontWeight.w600,
                         color: Colors.white,
                       ),
                     ),
-                    const SizedBox(height: 5),
+                    const SizedBox(height: 8),
                     Row(
                       children: [
                         SvgPicture.string(
@@ -130,8 +130,8 @@ class CardInfoUser extends StatelessWidget {
                         Text(
                           "$idCard".toUpperCase(),
                           style: GoogleFonts.poppins(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                            fontWeight: FontWeight.normal,
                             color: Colors.white,
                           ),
                         ),
@@ -153,8 +153,8 @@ class CardInfoUser extends StatelessWidget {
                         Text(
                           "$phoneNumber".toUpperCase(),
                           style: GoogleFonts.poppins(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                            fontWeight: FontWeight.normal,
                             color: Colors.white,
                           ),
                         ),
@@ -167,19 +167,24 @@ class CardInfoUser extends StatelessWidget {
 
             // -------------
             const SizedBox(height: 15),
-            Text(
-              title,
-              style: GoogleFonts.moul(
-                fontSize: 24,
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
-                shadows: const [
-                  Shadow(
-                    offset: Offset(2, 2),
-                    blurRadius: 10,
-                    color: AppColors.successDark2Color,
-                  ),
-                ],
+
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 310),
+              child: Text(
+                title,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.moul(
+                  fontSize: 20,
+                  fontWeight: FontWeight.normal,
+                  color: Colors.white,
+                  shadows: const [
+                    Shadow(
+                      offset: Offset(2, 2),
+                      blurRadius: 5,
+                      color: AppColors.successDark2Color,
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

@@ -75,25 +75,68 @@ class _PickImageFileState extends State<PickImageFile> {
       ),
       builder: (_) {
         return SafeArea(
-          child: Wrap(
-            children: [
-              ListTile(
-                leading: const Icon(Icons.photo_library),
-                title: const Text("Gallery"),
-                onTap: () {
-                  Navigator.pop(context);
-                  pickFromGallery();
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.camera_alt),
-                title: const Text("Camera"),
-                onTap: () {
-                  Navigator.pop(context);
-                  pickFromCamera();
-                },
-              ),
-            ],
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                // Gallery
+                InkWell(
+                  onTap: () {
+                    Navigator.pop(context);
+                    pickFromGallery();
+                  },
+                  borderRadius: BorderRadius.circular(12),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(18),
+                        decoration: BoxDecoration(
+                          color: Colors.grey.shade200,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.photo_library,
+                          size: 32,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text("Gallery"),
+                    ],
+                  ),
+                ),
+
+                // Camera
+                InkWell(
+                  onTap: () {
+                    Navigator.pop(context);
+                    pickFromCamera();
+                  },
+                  borderRadius: BorderRadius.circular(12),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(18),
+                        decoration: BoxDecoration(
+                          color: Colors.grey.shade200,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.camera_alt,
+                          size: 32,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text("Camera"),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },
@@ -141,7 +184,7 @@ class _PickImageFileState extends State<PickImageFile> {
                   filled: true,
                   fillColor: (error == null)
                       ? Colors.grey[100]
-                      : AppColors.danger.withOpacity(0.1),
+                      : AppColors.danger.withValues(alpha: 0.1),
 
                   contentPadding: const EdgeInsets.symmetric(
                     vertical: 14,
@@ -173,12 +216,12 @@ class _PickImageFileState extends State<PickImageFile> {
                   widget.controller.text.isEmpty
                       ? widget.hintText
                       : widget.controller.text.split('/').last,
-                  style: GoogleFonts.poppins(
+                  style: GoogleFonts.kantumruyPro(
                     color: widget.controller.text.isEmpty
                         ? Colors.grey[500]
                         : AppColors.successDark2Color,
                     fontSize: 18,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.normal,
                   ),
                 ),
               );

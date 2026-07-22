@@ -137,7 +137,7 @@ class LeaveRequestView extends GetView<LeaveRequestController> {
                                       elevation: 0,
                                       backgroundColor:
                                           AppColors.successDark2Color,
-                                      padding: const EdgeInsets.all(14),
+                                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                                       shape: RoundedRectangleBorder(
                                         borderRadius:
                                             BorderRadiusGeometry.circular(10),

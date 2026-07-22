@@ -14,7 +14,10 @@ class PdfViewerView extends GetView<PdfViewerController> {
       appBar: AppBar(
         title: Text(
           'PDF Viewer',
-          style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
+          style: GoogleFonts.poppins(
+            fontWeight: FontWeight.normal,
+            fontSize: 18,
+          ),
         ),
         centerTitle: true,
       ),

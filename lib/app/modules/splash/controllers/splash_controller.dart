@@ -56,7 +56,14 @@ class SplashController extends GetxController {
       }
       // print(res.statusCode);
     } catch (e) {
-      print(e);
+      // print(e);
+      Get.snackbar(
+        'Error:',
+        e.toString(),
+        backgroundColor: AppColors.danger,
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
+      );
     } finally {
       isLoading.value = false;
     }
